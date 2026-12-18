@@ -64,3 +64,4 @@ def get_single_student(id: int):
     except:
         raise HTTPException(status_code=404, detail="ID not found") 
 
+# POST Request
