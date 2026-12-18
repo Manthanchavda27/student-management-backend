@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 import psycopg2
 
 #GET - for getting the response from the server
@@ -31,7 +31,7 @@ def get_all_students():
     cursor.execute('SELECT * FROM students') # It will excecute the SQL Query
     rows = cursor.fetchall()  # IT fetches the details in the rows
     
-    print(rows) # It will be in List of tuples due to which the data can't be changed
+    # print(rows) # It will be in List of tuples due to which the data can't be changed
 
     # Convert the data into List of Dictionaries 
 
@@ -42,5 +42,25 @@ def get_all_students():
             'name': row[1],
             'course': row[2]
         })
-        
+    cursor.close()
     return result    
+
+#Get single student
+@app.get('/students/{id}')
+
+def get_single_student(id: int):
+    try:
+        cursor = connection.cursor()
+        cursor.execute('SELECT * FROM students WHERE id=%s', (id,))
+        
+        row = cursor.fetchone()
+
+        cursor.close()
+        return {
+            'id':row[0],
+            'name':row[1],
+            'course':row[2]
+        }
+    except:
+        raise HTTPException(status_code=404, detail="ID not found") 
+
