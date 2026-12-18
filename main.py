@@ -1,5 +1,6 @@
 from fastapi import FastAPI,HTTPException
 import psycopg2
+from pydantic import BaseModel
 
 #GET - for getting the response from the server
 #POST - sending the data to the server
@@ -22,6 +23,14 @@ connection = psycopg2.connect(
 #     return { "message" : "Welcome" } // Dictionary
 
 #GET All the students
+
+class Student(BaseModel):
+    id: int
+    name: str
+    course: str
+
+
+
 @app.get('/students')
 
 def get_all_students():
@@ -65,3 +74,28 @@ def get_single_student(id: int):
         raise HTTPException(status_code=404, detail="ID not found") 
 
 # POST Request
+#  Create Student Record
+@app.post('/students')
+
+def create_student_record(student: Student):  # It wil take this student as an object of a class
+    # print(student.id, student.name, student.course)
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute('INSERT INTO students VALUES (%s, %s, %s)',(student.id, student.name, student.course))
+        connection.commit()
+
+        cursor.close()
+
+        raise HTTPException(status_code=201, detail="Student record successfully created!")
+    
+    except psycopg2.IntegrityError:
+        connection.rollback()
+        cursor.close()
+        raise HTTPException(status_code=400, detail="Student Id Already exist")
+
+    
+
+
+
+# http://127.0.0.1:8000
